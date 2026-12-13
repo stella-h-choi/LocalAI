@@ -48,7 +48,11 @@ func (f fetcher) listOpenAI(ctx context.Context, t target) ([]UpstreamModel, err
 			continue
 		}
 		seen[m.ID] = true
-		models = append(models, UpstreamModel{ID: m.ID, Usecases: []string{}})
+		ctx := int(m.ContextLength)
+		if ctx == 0 {
+			ctx = int(m.MaxModelLen)
+		}
+		models = append(models, UpstreamModel{ID: m.ID, Usecases: []string{}, ContextSize: ctx})
 	}
 	sort.Slice(models, func(i, j int) bool { return models[i].ID < models[j].ID })
 	return models, nil

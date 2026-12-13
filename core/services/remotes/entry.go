@@ -84,6 +84,7 @@ type entryFile struct {
 	Name          string     `yaml:"name"`
 	Backend       string     `yaml:"backend"`
 	KnownUsecases []string   `yaml:"known_usecases,omitempty"`
+	ContextSize   int        `yaml:"context_size,omitempty"`
 	Proxy         entryProxy `yaml:"proxy"`
 }
 
@@ -100,6 +101,7 @@ func buildEntry(t target, name, remoteID string, m UpstreamModel) ([]byte, error
 			UpstreamModel: m.ID, // always set: an empty value would send the config name
 			Remote:        remoteID,
 		},
+		ContextSize: m.ContextSize, // 0 leaves the key out
 	}
 	switch t.kind {
 	case KindLocalAI:

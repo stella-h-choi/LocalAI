@@ -2,6 +2,8 @@ package remotes
 
 import (
 	"context"
+	"encoding/json"
+	"math"
 	"sort"
 
 	"github.com/mudler/LocalAI/core/config"
@@ -10,7 +12,23 @@ import (
 type modelsList struct {
 	Data []struct {
 		ID string `json:"id"`
+		// Context window some OpenAI-compatible servers add to a model:
+		// llama-server and OpenRouter send context_length, vLLM max_model_len.
+		ContextLength upstreamInt `json:"context_length"`
+		MaxModelLen   upstreamInt `json:"max_model_len"`
 	} `json:"data"`
+}
+
+// upstreamInt is an optional number in an upstream listing. Anything but a
+// positive whole number reads as 0, so an odd value never fails the listing.
+type upstreamInt int
+
+func (n *upstreamInt) UnmarshalJSON(b []byte) error {
+	var f float64
+	if json.Unmarshal(b, &f) == nil && f > 0 && f <= math.MaxInt32 && f == math.Trunc(f) {
+		*n = upstreamInt(f)
+	}
+	return nil
 }
 
 type capabilitiesList struct {

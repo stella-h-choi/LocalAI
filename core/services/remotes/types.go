@@ -114,6 +114,9 @@ type UpstreamModel struct {
 	// Usecases are valid known_usecases values. For the cloud kinds it is
 	// empty, which means chat.
 	Usecases []string `json:"usecases"`
+	// ContextSize is the context window the remote advertises for the
+	// model, 0 when it says nothing.
+	ContextSize int `json:"context_size,omitempty"`
 }
 
 // Remote is the public view of a remote. The key is never part of it.

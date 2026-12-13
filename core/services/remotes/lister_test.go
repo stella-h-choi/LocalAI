@@ -123,6 +123,24 @@ var _ = Describe("OpenAI lister", func() {
 		Expect(models[0].Usecases).To(BeEmpty())
 		Expect(auth).To(Equal("Bearer sk-test-key"))
 	})
+	It("reads the context window the upstream advertises", func() {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, map[string]any{"data": []map[string]any{
+				{"id": "qwen", "context_length": 262144},
+				{"id": "llama", "max_model_len": 32768},
+				{"id": "gpt-4o"},
+				{"id": "odd", "context_length": "large", "max_model_len": -1},
+			}})
+		}))
+		defer srv.Close()
+		models, step, _ := list(remotes.KindOpenAI, srv.URL+"/v1", "")
+		Expect(step).To(BeEmpty())
+		got := map[string]int{}
+		for _, m := range models {
+			got[m.ID] = m.ContextSize
+		}
+		Expect(got).To(Equal(map[string]int{"qwen": 262144, "llama": 32768, "gpt-4o": 0, "odd": 0}))
+	})
 	It("accepts a pasted chat endpoint as the address", func() {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, map[string]any{"data": []map[string]any{{"id": "m"}}})

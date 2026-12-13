@@ -166,6 +166,17 @@ var _ = Describe("entry YAML", func() {
 		Expect(cfg.Proxy.Remote).To(Equal("c2"))
 		Expect(cfg.HasUsecases(config.FLAG_CHAT)).To(BeTrue())
 	})
+	It("writes the advertised context window into an openai entry", func() {
+		body, err := remotes.BuildEntry(remotes.KindOpenAI, "http://llama.example.com/v1", "qwen", "c2", remotes.UpstreamModel{ID: "qwen", ContextSize: 262144})
+		Expect(err).NotTo(HaveOccurred())
+		cfg := load("qwen", body)
+		Expect(cfg.ContextSize).NotTo(BeNil())
+		Expect(*cfg.ContextSize).To(Equal(262144))
+
+		body, err = remotes.BuildEntry(remotes.KindOpenAI, "http://llama.example.com/v1", "plain", "c2", remotes.UpstreamModel{ID: "plain"})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(string(body)).NotTo(ContainSubstring("context_size"))
+	})
 	It("builds an anthropic entry", func() {
 		body, err := remotes.BuildEntry(remotes.KindAnthropic, "", "claude", "c3", remotes.UpstreamModel{ID: "claude-sonnet-4"})
 		Expect(err).NotTo(HaveOccurred())
